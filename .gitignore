@@ -13,6 +13,9 @@ Thumbs.db
 # Drizzle
 packages/backend/drizzle/meta
 
+# TanStack Router (auto-generated)
+packages/frontend/src/routeTree.gen.ts
+
 # IDE
 .idea
 .vscode

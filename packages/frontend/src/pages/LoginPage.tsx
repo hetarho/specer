@@ -1,130 +1,74 @@
-import { useState, type FormEvent } from "react";
-import { login, setToken, type User } from "../shared/auth";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { loginRequestSchema, type LoginRequest } from "shared";
+import { toast } from "sonner";
 
-interface Props {
-  onLogin: (user: User) => void;
-}
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default function LoginPage({ onLogin }: Props) {
-  const [loginId, setLoginId] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+import { loginMutation, authKeys } from "@/lib/queries/auth";
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
+export default function LoginPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
-    try {
-      const result = await login(loginId, password);
-      setToken(result.token);
-      onLogin(result.user);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "로그인에 실패했습니다.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const form = useForm<LoginRequest>({
+    resolver: zodResolver(loginRequestSchema),
+    defaultValues: { loginId: "", password: "" },
+  });
+
+  const mutation = useMutation({
+    mutationFn: loginMutation,
+    onSuccess: (data) => {
+      queryClient.setQueryData(authKeys.me, data.user);
+      navigate({ to: "/" });
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const onSubmit = form.handleSubmit((data) => mutation.mutate(data));
 
   return (
-    <div style={styles.container}>
-      <form onSubmit={handleSubmit} style={styles.form}>
-        <h1 style={styles.title}>로그인</h1>
+    <div className="flex min-h-svh items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle className="text-center text-2xl">로그인</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={onSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="loginId">아이디</Label>
+              <Input id="loginId" placeholder="아이디를 입력하세요" {...form.register("loginId")} />
+              {form.formState.errors.loginId && (
+                <p className="text-sm text-destructive">{form.formState.errors.loginId.message}</p>
+              )}
+            </div>
 
-        {error && <p style={styles.error}>{error}</p>}
+            <div className="space-y-2">
+              <Label htmlFor="password">비밀번호</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="비밀번호를 입력하세요"
+                {...form.register("password")}
+              />
+              {form.formState.errors.password && (
+                <p className="text-sm text-destructive">{form.formState.errors.password.message}</p>
+              )}
+            </div>
 
-        <div style={styles.field}>
-          <label htmlFor="loginId" style={styles.label}>아이디</label>
-          <input
-            id="loginId"
-            type="text"
-            value={loginId}
-            onChange={(e) => setLoginId(e.target.value)}
-            style={styles.input}
-            placeholder="아이디를 입력하세요"
-            required
-          />
-        </div>
-
-        <div style={styles.field}>
-          <label htmlFor="password" style={styles.label}>비밀번호</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            style={styles.input}
-            placeholder="비밀번호를 입력하세요"
-            required
-          />
-        </div>
-
-        <button type="submit" style={styles.button} disabled={loading}>
-          {loading ? "로그인 중..." : "로그인"}
-        </button>
-      </form>
+            <Button type="submit" className="w-full" disabled={mutation.isPending}>
+              {mutation.isPending ? "로그인 중..." : "로그인"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }
-
-const styles: Record<string, React.CSSProperties> = {
-  container: {
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    minHeight: "100vh",
-  },
-  form: {
-    width: 360,
-    padding: 32,
-    borderRadius: 12,
-    border: "1px solid #e0e0e0",
-    background: "#fff",
-  },
-  title: {
-    margin: "0 0 24px",
-    fontSize: 24,
-    textAlign: "center",
-    color: "#111",
-  },
-  error: {
-    margin: "0 0 16px",
-    padding: "10px 12px",
-    borderRadius: 8,
-    background: "#fef2f2",
-    color: "#dc2626",
-    fontSize: 14,
-  },
-  field: {
-    marginBottom: 16,
-  },
-  label: {
-    display: "block",
-    marginBottom: 6,
-    fontSize: 14,
-    fontWeight: 500,
-    color: "#333",
-  },
-  input: {
-    width: "100%",
-    padding: "10px 12px",
-    fontSize: 14,
-    borderRadius: 8,
-    border: "1px solid #d1d5db",
-    outline: "none",
-    boxSizing: "border-box",
-  },
-  button: {
-    width: "100%",
-    padding: "12px 0",
-    marginTop: 8,
-    fontSize: 15,
-    fontWeight: 600,
-    color: "#fff",
-    background: "#2563eb",
-    border: "none",
-    borderRadius: 8,
-    cursor: "pointer",
-  },
-};

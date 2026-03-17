@@ -1,85 +1,49 @@
-import { removeToken, type User } from "../shared/auth";
+import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import type { User } from "shared";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { removeToken } from "@/lib/api-client";
+import { authKeys } from "@/lib/queries/auth";
 
 interface Props {
   user: User;
-  onLogout: () => void;
 }
 
-export default function HomePage({ user, onLogout }: Props) {
+export default function HomePage({ user }: Props) {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
   const handleLogout = () => {
     removeToken();
-    onLogout();
+    queryClient.removeQueries({ queryKey: authKeys.me });
+    navigate({ to: "/login" });
   };
 
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
-        <h1 style={styles.title}>환영합니다!</h1>
-        <div style={styles.info}>
-          <p style={styles.row}>
-            <span style={styles.label}>닉네임</span>
-            <span>{user.nickname}</span>
-          </p>
-          <p style={styles.row}>
-            <span style={styles.label}>아이디</span>
-            <span>{user.loginId}</span>
-          </p>
-        </div>
-        <button onClick={handleLogout} style={styles.button}>
-          로그아웃
-        </button>
-      </div>
+    <div className="flex min-h-svh items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-sm text-center">
+        <CardHeader>
+          <CardTitle className="text-2xl">환영합니다!</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="space-y-2 rounded-lg bg-muted p-4 text-left text-sm">
+            <div className="flex justify-between">
+              <span className="font-semibold text-muted-foreground">닉네임</span>
+              <span>{user.nickname}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="font-semibold text-muted-foreground">아이디</span>
+              <span>{user.loginId}</span>
+            </div>
+          </div>
+          <Button variant="destructive" className="w-full" onClick={handleLogout}>
+            로그아웃
+          </Button>
+        </CardContent>
+      </Card>
     </div>
   );
 }
-
-const styles: Record<string, React.CSSProperties> = {
-  container: {
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    minHeight: "100vh",
-  },
-  card: {
-    width: 360,
-    padding: 32,
-    borderRadius: 12,
-    border: "1px solid #e0e0e0",
-    background: "#fff",
-    textAlign: "center",
-  },
-  title: {
-    margin: "0 0 24px",
-    fontSize: 24,
-    color: "#111",
-  },
-  info: {
-    marginBottom: 24,
-    padding: 16,
-    borderRadius: 8,
-    background: "#f9fafb",
-    textAlign: "left",
-  },
-  row: {
-    display: "flex",
-    justifyContent: "space-between",
-    margin: "8px 0",
-    fontSize: 15,
-    color: "#333",
-  },
-  label: {
-    fontWeight: 600,
-    color: "#666",
-  },
-  button: {
-    width: "100%",
-    padding: "12px 0",
-    fontSize: 15,
-    fontWeight: 600,
-    color: "#dc2626",
-    background: "#fff",
-    border: "1px solid #dc2626",
-    borderRadius: 8,
-    cursor: "pointer",
-  },
-};

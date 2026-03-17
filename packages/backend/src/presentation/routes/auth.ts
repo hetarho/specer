@@ -1,5 +1,6 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
+import { loginRequestSchema } from "shared";
 import { LoginUseCase } from "../../application/auth/login.usecase";
 import { GetMeUseCase } from "../../application/auth/me.usecase";
 import { UserRepositoryImpl } from "../../infrastructure/repository/user.repository";
@@ -12,14 +13,14 @@ const getMeUseCase = new GetMeUseCase(userRepository);
 
 router.post("/login", async (req: Request, res: Response) => {
   try {
-    const { loginId, password } = req.body;
+    const parsed = loginRequestSchema.safeParse(req.body);
 
-    if (!loginId || !password) {
-      res.status(400).json({ error: "아이디와 비밀번호를 입력해주세요." });
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0].message });
       return;
     }
 
-    const result = await loginUseCase.execute({ loginId, password });
+    const result = await loginUseCase.execute(parsed.data);
     res.json(result);
   } catch (e) {
     const message = e instanceof Error ? e.message : "로그인에 실패했습니다.";

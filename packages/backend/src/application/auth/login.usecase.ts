@@ -24,10 +24,7 @@ export class LoginUseCase {
       throw new Error("아이디 또는 비밀번호가 일치하지 않습니다.");
     }
 
-    const isPasswordValid = await bcrypt.compare(
-      request.password,
-      user.password
-    );
+    const isPasswordValid = await bcrypt.compare(request.password, user.password);
     if (!isPasswordValid) {
       throw new Error("아이디 또는 비밀번호가 일치하지 않습니다.");
     }

@@ -38,3 +38,15 @@ Product Value 정의 → Element 생성 (AI 협업) → Element 다듬기
 
 - 커밋 전에 반드시 `pnpm lint`와 `pnpm format:check`를 실행하여 통과하는지 확인할 것
 - lint 에러가 있으면 `pnpm lint:fix`로 수정하고, 포맷 문제가 있으면 `pnpm format`으로 수정한 후 커밋할 것
+
+## Database Migration
+
+- `packages/backend/src/infrastructure/db/schema.ts`를 수정한 후에는 반드시 `pnpm --filter backend db:generate && pnpm --filter backend db:migrate`를 실행할 것
+- migration 없이 schema 변경을 커밋하지 말 것
+
+## Active Technologies
+- TypeScript 5.9.3 (001-multi-theme-system)
+- PostgreSQL (via Drizzle ORM) + localStorage (클라이언트 캐시) (001-multi-theme-system)
+
+## Recent Changes
+- 001-multi-theme-system: Added TypeScript 5.9.3

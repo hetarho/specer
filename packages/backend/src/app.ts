@@ -8,6 +8,7 @@ import "dotenv/config";
 
 import healthRouter from "./presentation/routes/health";
 import authRouter from "./presentation/routes/auth";
+import userSettingsRouter from "./presentation/routes/user-settings";
 
 const app = express();
 
@@ -45,5 +46,6 @@ app.use(express.urlencoded({ extended: true }));
 // 라우트
 app.use("/health", healthRouter);
 app.use("/auth", authRouter);
+app.use("/user-settings", userSettingsRouter);
 
 export default app;
